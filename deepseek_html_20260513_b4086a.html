@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>🧮 口算大冒险 | 四则运算练习</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #6a8caf 0%, #3a506b 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Fredoka', 'Comic Neue', sans-serif;
+      padding: 16px;
+      margin: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 251, 245, 0.95);
+      backdrop-filter: blur(14px);
+      background: #fffaf2;
+      border-radius: 56px;
+      padding: 30px 24px 35px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 0 2px 8px rgba(255, 255, 220, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      border: 2px solid rgba(255, 200, 100, 0.7);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: #3b2b1f;
+      text-shadow: 2px 2px 0 #fbcb7b;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .settings-panel {
+      background: #fcebd9;
+      border-radius: 40px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 15px 20px;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    .operation-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .op-btn {
+      background: #fff3e0;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #5e4630;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #d9b382;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffeecc;
+      border: 1px solid #f3c68b;
+    }
+    .op-btn.active {
+      background: #ffa52f;
+      color: white;
+      box-shadow: 0 4px 0 #b45d1a;
+      border-color: #cf7a2c;
+      transform: translateY(-1px);
+    }
+    .op-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b45d1a;
+    }
+
+    .difficulty-select {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #f7e1c1;
+      padding: 5px 12px;
+      border-radius: 30px;
+    }
+    .difficulty-select label {
+      font-weight: 600;
+      color: #4b3a28;
+      margin-right: 4px;
+    }
+    select {
+      padding: 8px 12px;
+      border-radius: 20px;
+      border: 2px solid #e0a96b;
+      background: #fffbf2;
+      font-weight: bold;
+      color: #2d2d2d;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border-radius: 48px;
+      padding: 28px 20px 24px;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2), inset 0 0 12px #fff3e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      border: 2px solid #fdd7a4;
+    }
+
+    .equation {
+      font-size: 4.8rem;
+      font-weight: 800;
+      color: #213547;
+      background: #fef5e6;
+      padding: 10px 30px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 6px 0 #dba962;
+      letter-spacing: 4px;
+    }
+    .eq-number {
+      background: #fffae9;
+      padding: 0 16px;
+      border-radius: 30px;
+      color: #b45414;
+    }
+
+    .input-row {
+      display: flex;
+      width: 100%;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      width: 150px;
+      padding: 14px 18px;
+      font-size: 2.2rem;
+      text-align: center;
+      border: 3px solid #f3b05b;
+      border-radius: 36px;
+      background: #fffef7;
+      font-weight: 700;
+      outline: none;
+      box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+      transition: 0.2s;
+    }
+    .answer-input:focus {
+      border-color: #fe8c3f;
+      box-shadow: 0 0 0 5px rgba(254, 140, 63, 0.3);
+    }
+
+    .submit-btn, .next-btn {
+      border: none;
+      padding: 14px 28px;
+      border-radius: 36px;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+      letter-spacing: 1px;
+    }
+    .submit-btn {
+      background: #3aa55c;
+      box-shadow: 0 5px 0 #1e6534;
+    }
+    .next-btn {
+      background: #f09b3c;
+      box-shadow: 0 5px 0 #b4621c;
+    }
+    .submit-btn:active, .next-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1e6534;
+    }
+
+    .feedback {
+      font-size: 1.4rem;
+      font-weight: 600;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #3b3b1c;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #fce3c8;
+      border-radius: 36px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #2f2418;
+      box-shadow: inset 0 2px 8px rgba(150, 90, 20, 0.25);
+      flex-wrap: wrap;
+    }
+    .reset-btn {
+      background: #dddddd;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #999;
+      transition: 0.1s;
+      margin-left: 10px;
+    }
+    .reset-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #777;
+    }
+
+    @media (max-width: 450px) {
+      .equation {
+        font-size: 3.2rem;
+        gap: 8px;
+      }
+      .op-btn {
+        padding: 8px 13px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>
+    <span>🐼</span> 口算冒险岛 <span>🐻‍❄️</span>
+  </h1>
+
+  <!-- 运算类型与难度选择 -->
+  <div class="settings-panel">
+    <div class="operation-group" id="operationGroup">
+      <button class="op-btn active" data-op="add">➕ 加</button>
+      <button class="op-btn active" data-op="subtract">➖ 减</button>
+      <button class="op-btn active" data-op="multiply">✖️ 乘</button>
+      <button class="op-btn active" data-op="divide">➗ 除</button>
+    </div>
+    <div class="difficulty-select">
+      <label>📏 范围</label>
+      <select id="difficultySelect">
+        <option value="10">10 以内</option>
+        <option value="20" selected>20 以内</option>
+        <option value="100">100 以内</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 题目卡片 -->
+  <div class="question-card">
+    <div class="equation" id="equationDisplay">
+      <span class="eq-number" id="num1">12</span>
+      <span id="operatorSymbol">+</span>
+      <span class="eq-number" id="num2">7</span>
+      <span>=</span>
+      <span>❓</span>
+    </div>
+
+    <div class="input-row">
+      <input type="number" id="answerInput" class="answer-input" placeholder="?" inputmode="numeric" autofocus>
+      <button id="submitBtn" class="submit-btn">✅ 检查</button>
+      <button id="nextBtn" class="next-btn" style="display: none;">▶ 下一题</button>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <span id="feedbackIcon"></span> <span id="feedbackText">输入答案吧！</span>
+    </div>
+  </div>
+
+  <!-- 统计与重置 -->
+  <div class="stats-bar">
+    <span>📋 总题 <span id="totalDisplay">0</span></span>
+    <span>⭐ 对 <span id="correctDisplay">0</span></span>
+    <span>📊 正确率 <span id="accuracyDisplay">0%</span></span>
+    <button id="resetStatsBtn" class="reset-btn">🔄 重置</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- 状态 -----
+    let activeOperations = new Set(['add', 'subtract', 'multiply', 'divide']);
+    let maxNumber = 20;        // 默认20以内
+    let currentOperands = { num1: 12, num2: 7, operator: '+', answer: 19 };
+    let answered = false;
+    
+    // 统计
+    let totalQuestions = 0;
+    let correctAnswers = 0;
+
+    // DOM 元素
+    const opButtons = document.querySelectorAll('.op-btn');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const num1El = document.getElementById('num1');
+    const num2El = document.getElementById('num2');
+    const operatorEl = document.getElementById('operatorSymbol');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackText = document.getElementById('feedbackText');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const correctDisplay = document.getElementById('correctDisplay');
+    const accuracyDisplay = document.getElementById('accuracyDisplay');
+    const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+    // ----- 辅助函数 -----
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 从当前激活的运算中随机选一个
+    function getRandomOperator() {
+      const ops = Array.from(activeOperations);
+      if (ops.length === 0) {
+        // 如果全取消，默认加法
+        return 'add';
+      }
+      return ops[Math.floor(Math.random() * ops.length)];
+    }
+
+    // 生成题目 (确保结果合理)
+    function generateQuestion() {
+      const op = getRandomOperator();
+      let num1, num2, answer;
+      const max = maxNumber;
+
+      if (op === 'add') {
+        // 加法：两数之和不超过 max
+        num1 = randomInt(1, max - 1);
+        num2 = randomInt(1, max - num1);
+        answer = num1 + num2;
+      } else if (op === 'subtract') {
+        // 减法：结果非负且不超过 max
+        num1 = randomInt(2, max);
+        num2 = randomInt(1, num1);
+        answer = num1 - num2;
+      } else if (op === 'multiply') {
+        // 乘法：积不超过 max (但为了口算方便，因子限制在1~12，且积≤max)
+        let factor1 = randomInt(1, Math.min(12, max));
+        let factor2 = randomInt(1, Math.min(12, Math.floor(max / factor1)));
+        num1 = factor1;
+        num2 = factor2;
+        answer = num1 * num2;
+        // 确保不超出max
+        while (answer > max && factor2 > 1) {
+          factor2--;
+          answer = num1 * factor2;
+        }
+        num2 = factor2;
+        answer = num1 * num2;
+      } else if (op === 'divide') {
+        // 除法：整除，除数2~min(12,max)，商1~min(12,max)，被除数=除数*商 ≤ max
+        let divisor = randomInt(2, Math.min(12, max));
+        let quotient = randomInt(1, Math.min(12, Math.floor(max / divisor)));
+        num1 = divisor * quotient;
+        num2 = divisor;
+        answer = quotient;
+      } else {
+        // fallback
+        num1 = 5; num2 = 3; answer = 8; 
+      }
+
+      return { num1, num2, operator: getOperatorSymbol(op), answer };
+    }
+
+    function getOperatorSymbol(op) {
+      const map = { add: '+', subtract: '−', multiply: '×', divide: '÷' };
+      return map[op] || '+';
+    }
+
+    // 更新题目显示
+    function displayQuestion(question) {
+      num1El.textContent = question.num1;
+      num2El.textContent = question.num2;
+      operatorEl.textContent = question.operator;
+      answerInput.value = '';
+      answered = false;
+      submitBtn.style.display = 'flex';
+      nextBtn.style.display = 'none';
+      feedbackIcon.textContent = '';
+      feedbackText.textContent = '输入答案吧！';
+      answerInput.focus();
+    }
+
+    // 刷新统计显示
+    function updateStatsUI() {
+      totalDisplay.textContent = totalQuestions;
+      correctDisplay.textContent = correctAnswers;
+      const percent = totalQuestions === 0 ? 0 : Math.round((correctAnswers / totalQuestions) * 100);
+      accuracyDisplay.textContent = percent + '%';
+    }
+
+    // 处理提交
+    function handleSubmit() {
+      if (answered) {
+        feedbackText.textContent = '这题已经回答啦，点“下一题”继续～';
+        return;
+      }
+      const inputVal = answerInput.value.trim();
+      if (inputVal === '') {
+        feedbackIcon.textContent = '🐣';
+        feedbackText.textContent = '输入数字答案哟！';
+        return;
+      }
+      const userAnswer = Number(inputVal);
+      if (isNaN(userAnswer)) {
+        feedbackIcon.textContent = '🤔';
+        feedbackText.textContent = '请输入有效的数字。';
+        return;
+      }
+
+      const isCorrect = (userAnswer === currentOperands.answer);
+      totalQuestions++;
+      if (isCorrect) {
+        correctAnswers++;
+        feedbackIcon.textContent = '🎉✨';
+        feedbackText.textContent = '完全正确！好厉害！';
+      } else {
+        feedbackIcon.textContent = '💡';
+        feedbackText.textContent = `正确答案是 ${currentOperands.answer}，加油～`;
+      }
+
+      answered = true;
+      updateStatsUI();
+      submitBtn.style.display = 'none';
+      nextBtn.style.display = 'flex';
+    }
+
+    // 下一题
+    function loadNextQuestion() {
+      const q = generateQuestion();
+      currentOperands = q;
+      displayQuestion(q);
+    }
+
+    // 重置统计
+    function resetStats() {
+      totalQuestions = 0;
+      correctAnswers = 0;
+      updateStatsUI();
+      // 同时刷新一道新题
+      loadNextQuestion();
+    }
+
+    // 更新激活的运算集合（根据按钮状态）
+    function updateActiveOperations() {
+      activeOperations.clear();
+      opButtons.forEach(btn => {
+        if (btn.classList.contains('active')) {
+          activeOperations.add(btn.dataset.op);
+        }
+      });
+      // 如果没有任何选中，默认激活加法
+      if (activeOperations.size === 0) {
+        const addBtn = document.querySelector('.op-btn[data-op="add"]');
+        if (addBtn) {
+          addBtn.classList.add('active');
+          activeOperations.add('add');
+        }
+      }
+      // 重新生成题目以应用变化
+      loadNextQuestion();
+    }
+
+    // 事件绑定
+    opButtons.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        // 切换 active 类
+        this.classList.toggle('active');
+        updateActiveOperations();
+      });
+    });
+
+    difficultySelect.addEventListener('change', function(e) {
+      maxNumber = parseInt(e.target.value, 10);
+      loadNextQuestion();
+    });
+
+    submitBtn.addEventListener('click', handleSubmit);
+    nextBtn.addEventListener('click', loadNextQuestion);
+    resetStatsBtn.addEventListener('click', resetStats);
+
+    // 回车键提交
+    answerInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!answered) {
+          handleSubmit();
+        } else {
+          loadNextQuestion();
+        }
+      }
+    });
+
+    // 初始加载
+    function initialLoad() {
+      maxNumber = parseInt(difficultySelect.value, 10);
+      updateActiveOperations(); // 会调用 loadNextQuestion
+    }
+    initialLoad();
+  })();
+</script>
+</body>
+</html>
